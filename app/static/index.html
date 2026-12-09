@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scripture Bot — live scripture for church meetings</title>
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">✦</span>
+      <div>
+        <h1>Scripture Bot</h1>
+        <p class="tagline">Joins the call, transcribes it, and shares the verses being preached.</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="health" class="pill pill-muted">checking…</span>
+      <a class="btn btn-ghost" href="/overlay" target="_blank" rel="noopener">Open overlay ↗</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col-left">
+      <div class="card">
+        <h2>Send a bot to a meeting</h2>
+        <form id="start-form">
+          <div class="field">
+            <label>Mode</label>
+            <div class="segmented" role="radiogroup">
+              <button type="button" class="seg active" data-provider="demo">Demo sermon</button>
+              <button type="button" class="seg" data-provider="recall">Live meeting</button>
+            </div>
+          </div>
+
+          <div class="field" id="url-field" hidden>
+            <label for="meeting-url">Meeting link</label>
+            <input id="meeting-url" type="url" placeholder="https://zoom.us/j/123456789" />
+            <p class="hint">Zoom, Google Meet, Microsoft Teams or Webex.</p>
+          </div>
+
+          <div class="field">
+            <label for="title">Session title</label>
+            <input id="title" type="text" placeholder="Sunday morning service" />
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="translation">Translation</label>
+              <select id="translation">
+                <option value="kjv">KJV — King James</option>
+                <option value="web">WEB — World English</option>
+                <option value="asv">ASV — American Standard</option>
+                <option value="bbe">BBE — Basic English</option>
+                <option value="darby">Darby</option>
+                <option value="ylt">YLT — Young's Literal</option>
+              </select>
+            </div>
+            <div class="field checkbox">
+              <label>
+                <input id="auto-post" type="checkbox" checked />
+                Post verses to meeting chat
+              </label>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="start-btn">Start</button>
+          <p class="hint" id="mode-hint">Replays a recorded sermon so you can see the whole flow with no API keys.</p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Recent sessions</h2>
+        <div id="sessions" class="sessions"><p class="muted">No sessions yet.</p></div>
+      </div>
+    </section>
+
+    <section class="col-right">
+      <div class="live-header">
+        <div>
+          <h2 id="live-title">Nothing running</h2>
+          <p class="muted" id="live-sub">Start a demo or send a bot to a meeting.</p>
+        </div>
+        <div class="live-actions">
+          <span id="status-pill" class="pill pill-muted">idle</span>
+          <a class="btn btn-ghost btn-sm" id="recap-link" hidden download>Recap ↓</a>
+          <button class="btn btn-ghost btn-sm" id="end-btn" hidden>End</button>
+        </div>
+      </div>
+
+      <div class="panes">
+        <div class="pane">
+          <h3 class="pane-title">Transcript</h3>
+          <div id="transcript" class="transcript">
+            <p class="muted">Waiting for the first words…</p>
+          </div>
+        </div>
+        <div class="pane">
+          <h3 class="pane-title">Scripture detected</h3>
+          <div id="verses" class="verses">
+            <p class="muted">Verses will appear here the moment they are mentioned.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>

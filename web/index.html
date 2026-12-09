@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scripture Bot — live scripture for church services</title>
+<link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">✦</span>
+    <div>
+      <h1>Scripture Bot</h1>
+      <p>Listens to the service, finds the verses, puts them on screen.</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span class="badge" id="offline-badge" title="Nothing leaves this computer except the optional speech recogniser">100% offline</span>
+    <a class="ghost" id="overlay-link" href="overlay.html" target="scripture-overlay">Open overlay ↗</a>
+  </div>
+</header>
+
+<main class="layout">
+
+  <aside class="column">
+    <section class="card">
+      <h2>1 · Audio source</h2>
+      <div class="segmented" id="source-group" role="group" aria-label="Audio source">
+        <button data-source="mic" aria-pressed="true" title="Microphone">Mic</button>
+        <button data-source="tab" aria-pressed="false" title="Share a tab or system audio">Tab audio</button>
+        <button data-source="manual" aria-pressed="false">Manual</button>
+      </div>
+      <p class="hint" id="source-hint">Uses the room mic. For clean audio, share the Zoom tab or route the soundboard into a virtual cable.</p>
+      <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Recogniser</h2>
+      <div class="segmented" id="engine-group" role="group" aria-label="Recogniser">
+        <button data-engine="speech" aria-pressed="true" title="Browser speech recognition (needs internet)">Browser</button>
+        <button data-engine="whisper" aria-pressed="false" title="Whisper running locally (offline)">Whisper</button>
+      </div>
+      <p class="hint" id="engine-hint">Instant, needs internet. Chrome and Edge only.</p>
+      <div class="progress" id="model-progress" hidden><span id="model-progress-fill"></span></div>
+      <p class="hint muted" id="model-status"></p>
+    </section>
+
+    <section class="card">
+      <h2>3 · Broadcast</h2>
+      <div class="segmented" id="mode-group" role="group" aria-label="Broadcast mode">
+        <button data-mode="auto" aria-pressed="true">Auto</button>
+        <button data-mode="approve" aria-pressed="false">Approve first</button>
+      </div>
+      <p class="hint" id="mode-hint">Verses go on screen the moment they are detected.</p>
+    </section>
+
+    <section class="card actions">
+      <button class="primary" id="start">Start listening</button>
+      <button class="secondary" id="stop" disabled>Stop</button>
+      <button class="link" id="demo">Replay sample sermon</button>
+      <p class="hint muted" id="status-line">Idle.</p>
+    </section>
+
+    <section class="card">
+      <h2>Recap</h2>
+      <p class="hint" id="stats">No verses yet.</p>
+      <button class="secondary wide" id="recap">Download recap (.md)</button>
+    </section>
+  </aside>
+
+  <section class="panel">
+    <header class="panel-head">
+      <h2>Transcript</h2>
+      <span class="chip" id="live-chip">idle</span>
+    </header>
+    <div class="scroll" id="transcript">
+      <p class="empty">Start listening, or replay the sample sermon to see how it works.</p>
+    </div>
+    <form class="manual-entry" id="manual-form">
+      <input id="manual-input" type="text" autocomplete="off"
+             placeholder="Type a line (“turn with me to Romans 8:28”) and press Enter" />
+      <button class="secondary small" type="submit">Send</button>
+    </form>
+    <p class="interim" id="interim"></p>
+  </section>
+
+  <section class="panel">
+    <header class="panel-head">
+      <h2>Scripture</h2>
+      <span class="chip" id="verse-count">0</span>
+    </header>
+    <div class="scroll" id="verses">
+      <p class="empty">Verses appear here the moment they are mentioned.</p>
+    </div>
+  </section>
+
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

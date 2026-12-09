@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Scripture overlay</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body {
+    display: grid; place-items: center;
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    color: #fff;
+  }
+  #stage {
+    max-width: 88vw; text-align: center; padding: 2rem 2.5rem;
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 500ms ease, transform 500ms ease;
+  }
+  #stage.show { opacity: 1; transform: none; }
+  #reference {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 2.1vw; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #f0c079; margin-bottom: 0.7rem;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  }
+  #text {
+    font-size: 3.1vw; line-height: 1.34;
+    text-shadow: 0 3px 22px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.8);
+  }
+  #translation {
+    margin-top: 1rem; font-family: system-ui, sans-serif;
+    font-size: 1.05vw; letter-spacing: 0.22em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="reference"></div>
+  <div id="text"></div>
+  <div id="translation"></div>
+</div>
+<script type="module">
+  import { Link } from "./js/link.js";
+
+  const stage = document.getElementById("stage");
+  const reference = document.getElementById("reference");
+  const text = document.getElementById("text");
+  const translation = document.getElementById("translation");
+
+  function render(verse) {
+    if (!verse) {
+      stage.classList.remove("show");
+      setTimeout(() => { reference.textContent = ""; text.textContent = ""; translation.textContent = ""; }, 500);
+      return;
+    }
+    stage.classList.remove("show");
+    setTimeout(() => {
+      reference.textContent = verse.reference;
+      text.textContent = verse.text;
+      translation.textContent = verse.translation || "KJV";
+      stage.classList.add("show");
+    }, 220);
+  }
+
+  const link = new Link();
+  await link.probe();
+  link.subscribe(render);
+
+  // ?ref=John 3:16 previews a single verse without a dashboard
+  const preview = new URLSearchParams(location.search).get("ref");
+  if (preview) {
+    const { Bible } = await import("./js/bible.js");
+    const { detect, setVerseCounts } = await import("./js/scripture.js");
+    const bible = await Bible.load("data/kjv.json");
+    setVerseCounts(bible.counts());
+    const [ref] = detect(preview);
+    if (ref) render({ ...bible.lookup(ref), reference: ref.reference, translation: "KJV" });
+  } else {
+    const last = link.last();
+    if (last) render(last);
+  }
+</script>
+</body>
+</html>

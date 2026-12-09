@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Scripture Overlay</title>
+  <style>
+    html, body {
+      margin: 0; height: 100%;
+      background: transparent;      /* OBS browser source: keep transparent */
+      overflow: hidden;
+      font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    }
+    .stage {
+      position: fixed; inset: 0;
+      display: grid; place-items: end center;
+      padding: 0 6vw 9vh;
+    }
+    .verse {
+      max-width: 1100px; text-align: center;
+      opacity: 0; transform: translateY(14px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+    .verse.show { opacity: 1; transform: none; }
+    .ref {
+      color: #f0c987; font-size: clamp(22px, 2.6vw, 38px);
+      letter-spacing: 0.02em; margin-bottom: 0.5rem;
+    }
+    .text {
+      color: #fdfbf7; font-size: clamp(26px, 3.4vw, 56px);
+      line-height: 1.38; font-weight: 400;
+    }
+    .translation {
+      margin-top: 0.7rem; color: rgba(240, 201, 135, 0.75);
+      font-size: clamp(12px, 1vw, 18px); letter-spacing: 0.18em; text-transform: uppercase;
+    }
+    .idle {
+      position: fixed; left: 16px; bottom: 12px;
+      color: rgba(255, 255, 255, 0.35); font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px; letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="verse" id="verse">
+      <div class="ref" id="ref"></div>
+      <div class="text" id="text"></div>
+      <div class="translation" id="translation"></div>
+    </div>
+  </div>
+  <div class="idle" id="idle">SCRIPTURE OVERLAY · waiting</div>
+
+  <script>
+    const box = document.getElementById("verse");
+    const refEl = document.getElementById("ref");
+    const textEl = document.getElementById("text");
+    const trEl = document.getElementById("translation");
+    const idleEl = document.getElementById("idle");
+
+    let hideTimer = null;
+    const HOLD_MS = 14000;
+
+    function show(verse) {
+      refEl.textContent = verse.reference;
+      textEl.textContent = verse.text || "";
+      trEl.textContent = (verse.translation || "").toUpperCase();
+      box.classList.add("show");
+      idleEl.textContent = "SCRIPTURE OVERLAY · " + verse.reference;
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        box.classList.remove("show");
+        idleEl.textContent = "SCRIPTURE OVERLAY · waiting";
+      }, HOLD_MS);
+    }
+
+    async function manual(ref) {
+      try {
+        const res = await fetch(`/api/verse?ref=${encodeURIComponent(ref)}`);
+        if (res.ok) show(await res.json());
+      } catch {}
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("ref")) manual(params.get("ref"));
+
+    const stream = new EventSource("/api/overlay/events");
+    stream.onmessage = (msg) => {
+      const event = JSON.parse(msg.data);
+      if (event.type === "verse" && event.verse.text) show(event.verse);
+    };
+  </script>
+</body>
+</html>
